@@ -5,6 +5,9 @@ on:
   # Runs on pushes targeting the default branch
   push:
     branches: ["master"]
+    # Optional: Only trigger the build when this file is modified
+    paths:
+      - "Stories/How to Date a Dragon.html"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
@@ -15,14 +18,12 @@ permissions:
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# Allow only one concurrent deployment
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -31,13 +32,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
+      # Step 1: Create a clean folder containing only your file
+      - name: Prepare site files
+        run: |
+          mkdir _site
+          # Copies page.html as index.html so it serves as the home page
+          cp Stories/How\ to\ Date\ a\ Dragon.html _site/index.html
+
+      # Step 2: Upload only the prepared folder
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
-      - name: Deploy to GitHub Pages
+          path: '_site'
+
+      - name: Deploy How to Date a dragon to Github pages
         id: deployment
         uses: actions/deploy-pages@v5
